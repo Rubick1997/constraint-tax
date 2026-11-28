@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { buildRequest } from "../src/conditions.js";
 import { createClient, type Client } from "../src/client.js";
 import { classifyFirst } from "../src/classify.js";
-import { createAnthropicClient, createOllamaClient, toAnthropicRequest } from "../src/providers.js";
+import { createAnthropicClient, createOllamaClient, ollamaTimeoutMs, toAnthropicRequest } from "../src/providers.js";
 import { runBench, type RunOptions } from "../src/run.js";
 import { runSession } from "../src/session.js";
 import { TASKS } from "../src/tasks/index.js";
@@ -147,6 +147,19 @@ describe("anthropic error mapping", () => {
 });
 
 describe("ollama", () => {
+  it("passes an undici dispatcher with timeouts matching the abort timeout", async () => {
+    let init: any;
+    const f = async (_u: string, i: any) => ((init = i), { status: 200, text: async () => "{}", headers: { get: () => null } });
+    await createOllamaClient({ fetch: f, timeoutMs: 1_234_000 }).chat({ model: "m" });
+    const opts = init.dispatcher[Object.getOwnPropertySymbols(init.dispatcher).find((s: symbol) => String(s) === "Symbol(options)")!];
+    expect(opts.headersTimeout).toBe(1_234_000);
+    expect(opts.bodyTimeout).toBe(1_234_000);
+  });
+  it("defaults to 20 min and honours OLLAMA_TIMEOUT_MS", () => {
+    expect(ollamaTimeoutMs({})).toBe(1_200_000);
+    expect(ollamaTimeoutMs({ OLLAMA_TIMEOUT_MS: "90000" })).toBe(90_000);
+    expect(ollamaTimeoutMs({ OLLAMA_TIMEOUT_MS: "junk" })).toBe(1_200_000);
+  });
   it("request has no provider/usage fields; has temperature, max_tokens, tools, response_format, required", () => {
     const b = buildRequest("qwen3.6:35b-a3b", task, "tools+schema+required", [], 1, { provider: "ollama" }) as any;
     expect("provider" in b).toBe(false);

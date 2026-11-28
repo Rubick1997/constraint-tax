@@ -14,6 +14,8 @@ export interface ClientOptions {
   timeoutMs?: number;
   /** false for keyless local servers (Ollama): no Authorization header, no key check. */
   requireKey?: boolean;
+  /** Passed as `dispatcher` in the fetch init (undici Agent) when set; lets long local requests outlive undici's 300 s default timeouts. */
+  dispatcher?: unknown;
 }
 
 export function createClient(opts: ClientOptions = {}): Client {
@@ -38,6 +40,7 @@ export function createClient(opts: ClientOptions = {}): Client {
         headers: { ...(key ? { Authorization: `Bearer ${key}` } : {}), "Content-Type": "application/json" },
         body: body === undefined ? undefined : JSON.stringify(body),
         signal: ctrl.signal,
+        ...(opts.dispatcher ? { dispatcher: opts.dispatcher } : {}),
       });
       const rawText: string = await res.text();
       let json: any = null;

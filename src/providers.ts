@@ -1,9 +1,16 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { Agent } from "undici";
 import { createClient, type Client, type FetchLike } from "./client.js";
 import type { ChatResult, Provider } from "./types.js";
 
 export const OLLAMA_DEFAULT_BASE_URL = "http://localhost:11434/v1";
-export const OLLAMA_TIMEOUT_MS = 600_000;
+/** Default 20 min; env OLLAMA_TIMEOUT_MS overrides. Local prefill of 15-22k-token prompts can take many minutes. */
+export const OLLAMA_DEFAULT_TIMEOUT_MS = 1_200_000;
+export function ollamaTimeoutMs(env: NodeJS.ProcessEnv = process.env): number {
+  const n = Number(env.OLLAMA_TIMEOUT_MS);
+  return Number.isFinite(n) && n > 0 ? n : OLLAMA_DEFAULT_TIMEOUT_MS;
+}
+export const OLLAMA_TIMEOUT_MS = ollamaTimeoutMs();
 export const ANTHROPIC_MAX_TOKENS = 4096;
 
 export const providerOf = (m: { provider?: Provider }): Provider => m.provider ?? "openrouter";
@@ -15,10 +22,13 @@ export const PROVIDER_LABEL: Record<Provider, string | null> = {
 };
 
 export function createOllamaClient(opts: { fetch?: FetchLike; baseUrl?: string; timeoutMs?: number } = {}): Client {
+  const timeoutMs = opts.timeoutMs ?? ollamaTimeoutMs();
+  // Node's fetch (undici) aborts after 300 s without headers/body by default; raise both to match our own timeout.
   return createClient({
     fetch: opts.fetch,
     baseUrl: opts.baseUrl ?? process.env.OLLAMA_BASE_URL ?? OLLAMA_DEFAULT_BASE_URL,
-    timeoutMs: opts.timeoutMs ?? OLLAMA_TIMEOUT_MS,
+    timeoutMs,
+    dispatcher: new Agent({ headersTimeout: timeoutMs, bodyTimeout: timeoutMs }),
     requireKey: false,
   });
 }
