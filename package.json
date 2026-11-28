@@ -10,6 +10,7 @@
     "summarize": "tsx src/summarize.ts",
     "report": "tsx src/report.ts",
     "demo": "tsx src/demo/run.ts",
+    "hwbench": "tsx src/demo/hwbench.ts",
     "demo:summary": "tsx src/demo/summarize.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
