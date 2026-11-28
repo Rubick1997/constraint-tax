@@ -27,6 +27,7 @@ describe("hwbench", () => {
       const counted = prompt.split("\n").filter((l) => l.startsWith("SKU-")).filter((l) => Number(/on_hand=(\d+)/.exec(l)![1]) < 10).length;
       expect(gold).toBe(counted);
       expect(buildPrompt(size).prompt).toBe(prompt); // deterministic
+      expect(buildPrompt(size, 2).prompt).not.toBe(prompt); // reps differ, so the prompt cache cannot serve a repeat
     }
     expect(CHARS_PER_TOKEN).toBe(3.5);
   });
@@ -47,8 +48,11 @@ describe("hwbench", () => {
       const body = init?.body ? JSON.parse(init.body) : {};
       calls.push(`${url.replace("http://x", "")}${body.keep_alive === 0 ? ":unload:" + body.model : ""}`);
       if (url.endsWith("/api/chat")) {
-        const gold = buildPrompt(1000).gold;
-        expect(body.options).toEqual({ num_ctx: 2048, temperature: 0, num_predict: 128 });
+        const content: string = body.messages[0].content;
+        const rep = Number(/Inventory export #(\d+)/.exec(content)![1]);
+        const gold = buildPrompt(1000, rep).gold;
+        expect(content).toBe(buildPrompt(1000, rep).prompt);
+        expect(body.options).toEqual({ num_ctx: 2048, temperature: 0, num_predict: 512 });
         expect(body.stream).toBe(false);
         return { status: 200, text: async () => JSON.stringify({ message: { content: String(gold) }, prompt_eval_count: 1000, prompt_eval_duration: 2e9, eval_count: 10, eval_duration: 1e9, load_duration: 3e9, total_duration: 6e9 }) };
       }

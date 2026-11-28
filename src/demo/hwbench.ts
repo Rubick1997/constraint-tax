@@ -14,6 +14,7 @@ export const DEFAULT_SIZES = [1000, 8000, 20000];
 export const DEFAULT_REPS = 2;
 export const OUT_JSONL = "bench/hw/hwbench.jsonl";
 export const OUT_MD = "results/hardware.md";
+export const NUM_PREDICT = 512;
 export const QUESTION = "How many rows above have on_hand < 10 (stock below 10)? Answer with the number only.";
 
 /** Rough chars-per-token for this synthetic English/ID-heavy text. An estimate only: real counts come back as prompt_eval_count. */
@@ -64,12 +65,13 @@ export interface BuiltPrompt {
   rows: number;
 }
 
-/** Synthetic inventory dump of about `targetTokens` tokens (by the 3.5 chars/token estimate) plus a counting question. Deterministic per size. */
-export function buildPrompt(targetTokens: number): BuiltPrompt {
-  const r = mulberry32(targetTokens * 7 + 13);
+/** Synthetic inventory dump of about `targetTokens` tokens (by the 3.5 chars/token estimate) plus a counting question.
+ *  Deterministic per (size, rep); each rep gets different data so Ollama's prompt cache cannot serve a repeat. */
+export function buildPrompt(targetTokens: number, rep = 1): BuiltPrompt {
+  const r = mulberry32(targetTokens * 7 + 13 + (rep - 1) * 1009);
   const base = inventory();
   const whNames = Object.values(WAREHOUSES);
-  const header = "Inventory export (synthetic test data):\n";
+  const header = `Inventory export #${rep} (synthetic test data):\n`;
   const tail = `\n\n${QUESTION}`;
   const targetChars = targetTokens * CHARS_PER_TOKEN;
   const lines: string[] = [];
@@ -177,7 +179,7 @@ export async function unloadModel(f: FetchLike, baseUrl: string, model: string, 
 }
 
 export async function runOne(f: FetchLike, baseUrl: string, model: string, size: number, rep: number, init: any = {}): Promise<Run> {
-  const { prompt, gold } = buildPrompt(size);
+  const { prompt, gold } = buildPrompt(size, rep);
   const num_ctx = numCtxFor(size);
   const mk = (think: boolean) => ({
     model,
@@ -185,7 +187,7 @@ export async function runOne(f: FetchLike, baseUrl: string, model: string, size:
     keep_alive: "5m",
     ...(think ? {} : { think: false }),
     messages: [{ role: "user", content: prompt }],
-    options: { num_ctx, temperature: 0, num_predict: 128 },
+    options: { num_ctx, temperature: 0, num_predict: NUM_PREDICT },
   });
   const empty = { prompt_eval_count: 0, eval_count: 0, prefill_tps: null, decode_tps: null, load_s: 0, prompt_eval_s: 0, ttft_s: 0, total_s: 0 };
   const base = { model, size, rep, num_ctx, gold, mem_bytes: null, vram_bytes: null };
@@ -243,7 +245,7 @@ export function machineLine(m: Machine): string {
 }
 
 export function renderReport(runs: Run[], machine: Machine, models: string[], sizes: number[]): string {
-  const out: string[] = ["# Local hardware cost", "", `Machine: ${machineLine(machine)}`, "", "Measured with Ollama's native `/api/chat` (`stream:false`, temperature 0, `num_predict` 128). Prompt is a synthetic inventory dump plus a counting question. Prefill and decode tok/s come from Ollama's own nanosecond counters; TTFT = load + prompt eval (medians over reps; the first call per model includes a cold model load).", ""];
+  const out: string[] = ["# Local hardware cost", "", `Machine: ${machineLine(machine)}`, "", "Measured with Ollama's native `/api/chat` (`stream:false`, temperature 0, `num_predict` " + NUM_PREDICT + "). Each rep uses different data, so no run is served from the prompt cache. Prompt is a synthetic inventory dump plus a counting question. Prefill and decode tok/s come from Ollama's own nanosecond counters; TTFT = load + prompt eval (medians over reps; the first call per model includes a cold model load).", ""];
   for (const model of models) {
     const mine = runs.filter((r) => r.model === model && !r.error);
     out.push(`## ${model}`, "", "| target tokens | prompt tokens | prefill tok/s | decode tok/s | TTFT s (median) | correct | memory GB (RAM / VRAM) |", "|---|---|---|---|---|---|---|");
