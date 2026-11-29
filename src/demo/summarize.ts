@@ -94,6 +94,12 @@ export function headlines(rows: DemoRecord[]): string[] {
     const share = base.claudeCostUsd > 0 ? `${Math.round((s.claudeCostUsd / base.claudeCostUsd) * 100)}%` : "n/a";
     out.push(`${arm} vs sonnet-solo: ${share} of the Claude cost at ${pct(s.accuracy)} vs ${pct(base.accuracy)} accuracy.`);
   }
+  const haiku = stats(rows, "haiku-solo", "all");
+  const bw = [...new Set(rows.map((r) => r.arm))].filter((a) => a.startsWith("brain-worker")).map((a) => stats(rows, a, "all")!);
+  if (haiku && bw.length) {
+    const cheaper = bw.every((b) => haiku.claudeCostUsd < b.claudeCostUsd);
+    out.push(`haiku-solo alone: ${usd(haiku.claudeCostUsd)}/task at ${pct(haiku.accuracy)} accuracy${cheaper ? ", cheaper than every brain-worker arm (Sonnet brain)" : ""}.`);
+  }
   return out;
 }
 

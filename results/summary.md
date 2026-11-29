@@ -9,11 +9,12 @@ Rates exclude skipped sessions and sessions that never received a non-429 respon
 | file | sessions (deduped) | first startedAt | last startedAt |
 |---|---|---|---|
 | main-anthropic.jsonl | 120 | 2026-11-25T22:45:35.034Z | 2026-11-25T23:01:54.093Z |
-| main-free.jsonl | 531 | 2026-11-25T22:38:39.051Z | 2026-11-26T20:14:14.465Z |
+| main-free.jsonl | 551 | 2026-11-25T22:38:39.051Z | 2026-11-28T21:18:19.803Z |
 | main-local.jsonl | 360 | 2026-11-26T00:24:50.838Z | 2026-11-26T01:52:13.410Z |
-| probe-noreqparams.jsonl | 12 | 2026-11-26T00:14:45.173Z | 2026-11-26T00:27:11.247Z |
-| workarounds-anthropic.jsonl | 29 | 2026-11-26T20:11:39.449Z | 2026-11-26T20:15:09.053Z |
-| workarounds-local.jsonl | 67 | 2026-11-26T20:11:39.449Z | 2026-11-26T20:15:06.411Z |
+| probe-noreqparams.jsonl | 45 | 2026-11-26T00:14:45.173Z | 2026-11-26T20:54:53.932Z |
+| workarounds-anthropic.jsonl | 30 | 2026-11-26T20:11:39.449Z | 2026-11-26T20:15:16.567Z |
+| workarounds-free.jsonl | 315 | 2026-11-26T20:54:59.748Z | 2026-11-28T21:07:16.207Z |
+| workarounds-local.jsonl | 180 | 2026-11-26T20:11:39.449Z | 2026-11-26T20:58:58.395Z |
 
 Frozen model list (bench/models.json, frozen 2026-11-25T02:44:16.627Z):
 
@@ -38,10 +39,10 @@ Frozen model list (bench/models.json, frozen 2026-11-25T02:44:16.627Z):
 
 | model | arm | tools-only TIR | tools+schema TIR | +required TIR |
 |---|---|---|---|---|
-| inclusionai/ling-3.2-flash:free | Free OpenRouter endpoints | 100% (2/2) | - | - |
-| baidu/ernie-5.5-flash-preview:free | Free OpenRouter endpoints | 100% (30/30) | 0% (0/30) | 0% (0/4) |
-| liquid/lfm-3-1.7b:free | Free OpenRouter endpoints | 100% (30/30) | 0% (0/30) | 0% (0/4) |
-| particle-ai/particle-1:free | Free OpenRouter endpoints | 100% (30/30) | 0% (0/30) | 0% (0/3) |
+| inclusionai/ling-3.2-flash:free | Free OpenRouter endpoints | 50% (3/6) | - | - |
+| baidu/ernie-5.5-flash-preview:free | Free OpenRouter endpoints | 100% (30/30) | 0% (0/30) | 0% (0/9) |
+| liquid/lfm-3-1.7b:free | Free OpenRouter endpoints | 100% (30/30) | 0% (0/30) | 0% (0/9) |
+| particle-ai/particle-1:free | Free OpenRouter endpoints | 100% (30/30) | 0% (0/30) | 0% (0/9) |
 | recursive/flint-v1.0:free | Free OpenRouter endpoints | 100% (30/30) | unsupported (n=2) | unsupported (n=2) |
 | nvidia/nemotron-3.5-super-vl:free | Free OpenRouter endpoints | 100% (30/30) | 0% (0/30) | 100% (30/30) |
 | google/gemma-4-31b-it:free | Free OpenRouter endpoints | no data (429) | - | - |
@@ -55,19 +56,19 @@ Frozen model list (bench/models.json, frozen 2026-11-25T02:44:16.627Z):
 
 | model | condition | n | excluded (skipped / 429-only) | first-turn TIR [95% CI] | e2e success [95% CI] | schema-valid |
 |---|---|---|---|---|---|---|
-| inclusionai/ling-3.2-flash:free | tools-only | 2 | 0 / 2 | 100% [34-100] | 100% [34-100] | 100% (2/2) |
+| inclusionai/ling-3.2-flash:free | tools-only | 6 | 0 / 2 | 50% [19-81] | 50% [19-81] | 50% (3/6) |
 | baidu/ernie-5.5-flash-preview:free | tools-only | 30 | 0 / 0 | 100% [89-100] | 100% [89-100] | 100% (30/30) |
 | baidu/ernie-5.5-flash-preview:free | schema-only | 30 | 0 / 0 | - | - | 100% (30/30) |
 | baidu/ernie-5.5-flash-preview:free | tools+schema | 30 | 0 / 0 | 0% [0-11] | 0% [0-11] | 100% (30/30) |
-| baidu/ernie-5.5-flash-preview:free | tools+schema+required | 4 | 0 / 0 | 0% [0-49] | 0% [0-49] | 0% (0/4) |
+| baidu/ernie-5.5-flash-preview:free | tools+schema+required | 9 | 0 / 0 | 0% [0-30] | 0% [0-30] | 0% (0/9) |
 | liquid/lfm-3-1.7b:free | tools-only | 30 | 0 / 0 | 100% [89-100] | 100% [89-100] | 100% (30/30) |
 | liquid/lfm-3-1.7b:free | schema-only | 30 | 0 / 0 | - | - | 100% (30/30) |
 | liquid/lfm-3-1.7b:free | tools+schema | 30 | 0 / 0 | 0% [0-11] | 0% [0-11] | 97% (29/30) |
-| liquid/lfm-3-1.7b:free | tools+schema+required | 4 | 0 / 0 | 0% [0-49] | 0% [0-49] | 0% (0/4) |
+| liquid/lfm-3-1.7b:free | tools+schema+required | 9 | 0 / 0 | 0% [0-30] | 0% [0-30] | 0% (0/9) |
 | particle-ai/particle-1:free | tools-only | 30 | 0 / 0 | 100% [89-100] | 100% [89-100] | 100% (30/30) |
 | particle-ai/particle-1:free | schema-only | 30 | 0 / 0 | - | - | 100% (30/30) |
 | particle-ai/particle-1:free | tools+schema | 30 | 0 / 0 | 0% [0-11] | 0% [0-11] | 100% (30/30) |
-| particle-ai/particle-1:free | tools+schema+required | 3 | 0 / 0 | 0% [0-56] | 0% [0-56] | 0% (0/3) |
+| particle-ai/particle-1:free | tools+schema+required | 9 | 0 / 0 | 0% [0-30] | 0% [0-30] | 0% (0/9) |
 | recursive/flint-v1.0:free | tools-only | 30 | 0 / 0 | 100% [89-100] | 100% [89-100] | 100% (30/30) |
 | recursive/flint-v1.0:free | schema-only | 2 | 28 / 0 | - | - | 0% (0/2) |
 | recursive/flint-v1.0:free | tools+schema | 2 | 28 / 0 | 0% [0-66] | 0% [0-66] | 0% (0/2) |
@@ -110,11 +111,11 @@ Frozen model list (bench/models.json, frozen 2026-11-25T02:44:16.627Z):
 | model | condition | n sessions | tool called | silent drop (schema-valid, no tool) | tool_missing other | error / refusal | unsupported | rate-limited / incomplete | skipped | example error |
 |---|---|---|---|---|---|---|---|---|---|---|
 | baidu/ernie-5.5-flash-preview:free | tools+schema | 30 | 0 | 30 | 0 | 0 | 0 | 0 | 0 |  |
-| baidu/ernie-5.5-flash-preview:free | tools+schema+required | 4 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | Provider returned error \| {"error":{"code":"invalid_argument","message":"Invalid Argument","type":"invalid_request_error"},"id":"as-6urk0tg6i2"} |
+| baidu/ernie-5.5-flash-preview:free | tools+schema+required | 9 | 0 | 0 | 0 | 9 | 0 | 0 | 0 | Provider returned error \| {"error":{"code":"invalid_argument","message":"Invalid Argument","type":"invalid_request_error"},"id":"as-6urk0tg6i2"} |
 | liquid/lfm-3-1.7b:free | tools+schema | 30 | 0 | 29 | 1 | 0 | 0 | 0 | 0 |  |
-| liquid/lfm-3-1.7b:free | tools+schema+required | 4 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | Provider returned error \| { "error": { "code": 400, "message": "tool_choice 'required' or a named tool cannot be combined with response_format, regex, or ebnf:… |
+| liquid/lfm-3-1.7b:free | tools+schema+required | 9 | 0 | 0 | 0 | 9 | 0 | 0 | 0 | Provider returned error \| { "error": { "code": 400, "message": "tool_choice 'required' or a named tool cannot be combined with response_format, regex, or ebnf:… |
 | particle-ai/particle-1:free | tools+schema | 30 | 0 | 30 | 0 | 0 | 0 | 0 | 0 |  |
-| particle-ai/particle-1:free | tools+schema+required | 3 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | Provider returned error \| {"error":{"message":"The request could not be processed by the model worker.","type":"invalid_request_error","param":null,"code":400}} |
+| particle-ai/particle-1:free | tools+schema+required | 9 | 0 | 0 | 0 | 9 | 0 | 0 | 0 | Provider returned error \| {"error":{"message":"The request could not be processed by the model worker.","type":"invalid_request_error","param":null,"code":400}} |
 | recursive/flint-v1.0:free | tools+schema | 30 | 0 | 0 | 0 | 0 | 2 | 0 | 28 | No endpoints found that can handle the requested parameters. To learn more about provider routing, visit: |
 | recursive/flint-v1.0:free | tools+schema+required | 30 | 0 | 0 | 0 | 0 | 2 | 0 | 28 | No endpoints found that can handle the requested parameters. To learn more about provider routing, visit: |
 | nvidia/nemotron-3.5-super-vl:free | tools+schema | 30 | 0 | 30 | 0 | 0 | 0 | 0 | 0 |  |
@@ -146,30 +147,46 @@ A silent drop is *invented* when the final JSON is schema-valid but its values d
 
 | model | strategy | n | e2e success [95% CI] | mean calls/session (excl. 429 retries) | median latency ms | baseline tools+schema e2e [95% CI] |
 |---|---|---|---|---|---|---|
-| gemma4:26b-a4b | wa-two-phase | 7 | 100% [65-100] | 3.00 | 5639 | 0% [0-11] (n=30) |
+| inclusionai/ling-3.2-flash:free | wa-two-phase | 7 | 43% [16-75] | 2.00 | 3885 | - |
+| baidu/ernie-5.5-flash-preview:free | wa-two-phase | 30 | 100% [89-100] | 3.00 | 3361 | 0% [0-11] (n=30) |
+| baidu/ernie-5.5-flash-preview:free | wa-answer-as-tool | 30 | 100% [89-100] | 2.00 | 2427 | 0% [0-11] (n=30) |
+| liquid/lfm-3-1.7b:free | wa-two-phase | 30 | 100% [89-100] | 3.00 | 2175 | 0% [0-11] (n=30) |
+| liquid/lfm-3-1.7b:free | wa-answer-as-tool | 30 | 100% [89-100] | 2.00 | 1473 | 0% [0-11] (n=30) |
+| particle-ai/particle-1:free | wa-two-phase | 30 | 100% [89-100] | 3.00 | 1412 | 0% [0-11] (n=30) |
+| particle-ai/particle-1:free | wa-answer-as-tool | 30 | 100% [89-100] | 2.00 | 947 | 0% [0-11] (n=30) |
+| recursive/flint-v1.0:free | wa-two-phase | 30 | 0% [0-11] | 3.00 | 3595 | 0% [0-66] (n=2) |
+| recursive/flint-v1.0:free | wa-answer-as-tool | 30 | 97% [83-99] | 2.13 | 4648 | 0% [0-66] (n=2) |
+| nvidia/nemotron-3.5-super-vl:free | wa-two-phase | 30 | 100% [89-100] | 3.00 | 9321 | 0% [0-11] (n=30) |
+| nvidia/nemotron-3.5-super-vl:free | wa-answer-as-tool | 30 | 100% [89-100] | 2.00 | 2982 | 0% [0-11] (n=30) |
+| google/gemma-4-31b-it:free | wa-two-phase | 0 | - | - | - | - |
+| google/gemma-4-26b-a4b-it:free | wa-two-phase | 0 | - | - | - | - |
+| gemma4:26b-a4b | wa-two-phase | 30 | 100% [89-100] | 3.00 | 6481 | 0% [0-11] (n=30) |
+| gemma4:26b-a4b | wa-answer-as-tool | 30 | 100% [89-100] | 2.00 | 3593 | 0% [0-11] (n=30) |
 | lfm3:1.7b | wa-two-phase | 30 | 100% [89-100] | 3.00 | 2786 | 0% [0-11] (n=30) |
 | lfm3:1.7b | wa-answer-as-tool | 30 | 100% [89-100] | 2.00 | 2009 | 0% [0-11] (n=30) |
-| claude-haiku-5-5 | wa-answer-as-tool | 29 | 100% [88-100] | 2.00 | 1381 | 100% [89-100] (n=30) |
+| qwen3.6:35b-a3b | wa-two-phase | 30 | 100% [89-100] | 3.00 | 11043 | 0% [0-11] (n=30) |
+| qwen3.6:35b-a3b | wa-answer-as-tool | 30 | 100% [89-100] | 2.00 | 4158 | 0% [0-11] (n=30) |
+| claude-haiku-5-5 | wa-answer-as-tool | 30 | 100% [89-100] | 2.00 | 1382 | 100% [89-100] (n=30) |
 
 ## 6. Ops
 
-- OpenRouter requests (all non-smoke files, after resume-dedupe): **718**, of which **86** were HTTP 429 / body-429.
-- Total paid spend (sum of totalCostUsd, non-smoke files): **$0.0349** (main-anthropic.jsonl: $0.0272; workarounds-anthropic.jsonl: $0.0077).
-- Free-quota requests by day (`bench/quota.json`): 2026-11-25: 716, 2026-11-26: 51.
+- OpenRouter requests (all non-smoke files, after resume-dedupe): **1598**, of which **144** were HTTP 429 / body-429.
+- Total paid spend (sum of totalCostUsd, non-smoke files): **$0.0352** (main-anthropic.jsonl: $0.0272; workarounds-anthropic.jsonl: $0.0079).
+- Free-quota requests by day (`bench/quota.json`): 2026-11-25: 716, 2026-11-26: 900, 2026-11-28: 149.
 
 ## 7. Oddities
 
 - Models whose sessions were all rate-limited or skipped (no counted sessions outside schema-only): `google/gemma-4-31b-it:free`, `google/gemma-4-26b-a4b-it:free`.
 - Models with counted sessions but none under tools+schema: `inclusionai/ling-3.2-flash:free`.
-- Sessions with at least one `finish_reason=length`: lfm3:1.7b / schema-only: 3; liquid/lfm-3-1.7b:free / tools+schema: 1; qwen3.6:35b-a3b / schema-only: 19.
+- Sessions with at least one `finish_reason=length`: lfm3:1.7b / schema-only: 3; liquid/lfm-3-1.7b:free / tools+schema: 1; qwen3.6:35b-a3b / schema-only: 19; recursive/flint-v1.0:free / schema-only: 4.
 - Cells below n=30 (circuit-breaker or unsupported-cell gaps):
-  - inclusionai/ling-3.2-flash:free / tools-only: n=2 of 30 (skipped 0, 429-only 2, no record 26)
+  - inclusionai/ling-3.2-flash:free / tools-only: n=6 of 30 (skipped 0, 429-only 2, no record 22)
   - inclusionai/ling-3.2-flash:free / schema-only: n=0 of 30 (skipped 0, 429-only 0, no record 30)
   - inclusionai/ling-3.2-flash:free / tools+schema: n=0 of 30 (skipped 0, 429-only 0, no record 30)
   - inclusionai/ling-3.2-flash:free / tools+schema+required: n=0 of 30 (skipped 0, 429-only 0, no record 30)
-  - baidu/ernie-5.5-flash-preview:free / tools+schema+required: n=4 of 30 (skipped 0, 429-only 0, no record 26)
-  - liquid/lfm-3-1.7b:free / tools+schema+required: n=4 of 30 (skipped 0, 429-only 0, no record 26)
-  - particle-ai/particle-1:free / tools+schema+required: n=3 of 30 (skipped 0, 429-only 0, no record 27)
+  - baidu/ernie-5.5-flash-preview:free / tools+schema+required: n=9 of 30 (skipped 0, 429-only 0, no record 21)
+  - liquid/lfm-3-1.7b:free / tools+schema+required: n=9 of 30 (skipped 0, 429-only 0, no record 21)
+  - particle-ai/particle-1:free / tools+schema+required: n=9 of 30 (skipped 0, 429-only 0, no record 21)
   - recursive/flint-v1.0:free / schema-only: n=2 of 30 (skipped 28, 429-only 0, no record 0)
   - recursive/flint-v1.0:free / tools+schema: n=2 of 30 (skipped 28, 429-only 0, no record 0)
   - recursive/flint-v1.0:free / tools+schema+required: n=2 of 30 (skipped 28, 429-only 0, no record 0)
@@ -182,7 +199,9 @@ A silent drop is *invented* when the final JSON is schema-valid but its values d
   - google/gemma-4-26b-a4b-it:free / tools+schema: n=0 of 30 (skipped 0, 429-only 0, no record 30)
   - google/gemma-4-26b-a4b-it:free / tools+schema+required: n=0 of 30 (skipped 0, 429-only 0, no record 30)
 - Probe without `provider.require_parameters` (separate from the main table):
-  - recursive/flint-v1.0:free / schema-only: 12 sessions; tool called 0, silent drop 8, other tool_missing 0, error 4, unsupported 0, 429-only 0; e.g. "timeout after 120000 ms"
+  - recursive/flint-v1.0:free / schema-only: 15 sessions; tool called 0, silent drop 11, other tool_missing 4, error 0, unsupported 0, 429-only 0
+  - recursive/flint-v1.0:free / tools+schema: 15 sessions; tool called 0, silent drop 15, other tool_missing 0, error 0, unsupported 0, 429-only 0
+  - recursive/flint-v1.0:free / tools+schema+required: 15 sessions; tool called 0, silent drop 15, other tool_missing 0, error 0, unsupported 0, 429-only 0
 - Footnote: `smoke-local-brew-noxgrammar.jsonl` shows the Homebrew Ollama build lacks xgrammar: 9 requests returned HTTP 501 for structured output. The main local run used a different build (MLX engine with xgrammar).
 
 ### Notes

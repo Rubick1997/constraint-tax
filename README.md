@@ -9,10 +9,10 @@ First-turn tool invocation rate (TIR): the share of sessions whose first model t
 <!-- headline:start -->
 | model | arm | tools-only TIR | tools+schema TIR | +required TIR |
 |---|---|---|---|---|
-| inclusionai/ling-3.2-flash:free | Free OpenRouter endpoints | 100% (2/2) | - | - |
-| baidu/ernie-5.5-flash-preview:free | Free OpenRouter endpoints | 100% (30/30) | 0% (0/30) | 0% (0/4) |
-| liquid/lfm-3-1.7b:free | Free OpenRouter endpoints | 100% (30/30) | 0% (0/30) | 0% (0/4) |
-| particle-ai/particle-1:free | Free OpenRouter endpoints | 100% (30/30) | 0% (0/30) | 0% (0/3) |
+| inclusionai/ling-3.2-flash:free | Free OpenRouter endpoints | 50% (3/6) | - | - |
+| baidu/ernie-5.5-flash-preview:free | Free OpenRouter endpoints | 100% (30/30) | 0% (0/30) | 0% (0/9) |
+| liquid/lfm-3-1.7b:free | Free OpenRouter endpoints | 100% (30/30) | 0% (0/30) | 0% (0/9) |
+| particle-ai/particle-1:free | Free OpenRouter endpoints | 100% (30/30) | 0% (0/30) | 0% (0/9) |
 | recursive/flint-v1.0:free | Free OpenRouter endpoints | 100% (30/30) | unsupported (n=2) | unsupported (n=2) |
 | nvidia/nemotron-3.5-super-vl:free | Free OpenRouter endpoints | 100% (30/30) | 0% (0/30) | 100% (30/30) |
 | google/gemma-4-31b-it:free | Free OpenRouter endpoints | no data (429) | - | - |
@@ -31,8 +31,8 @@ Full tables, confidence intervals, failure breakdown and per-session data: [`res
 - The silently returned JSON is made up: the values never match the tool's data (see "Invented values" in the summary).
 - `tool_choice: "required"` does not reliably help. One hosted endpoint honours it; others reject the request with a 400, and the local models ignore it and still drop the tool.
 - The closed control (Claude Haiku 5.5, Anthropic API) calls the tool on every first turn under both constraints.
-- Some endpoints could not be tested: one rejects the parameter combination at routing time, and some were blocked by upstream rate limits. TODO: confirm the final list of untestable endpoints once the main run is closed.
-- Both workarounds (`two-phase`, `answer-as-tool`) restore end-to-end success in the sessions run so far. TODO: re-check against the final workaround run and add its n.
+- Four endpoints could not be measured. Flint has no endpoint that advertises `tools` + `response_format` together, so OpenRouter returns 404 with `require_parameters` on. Without it, Flint silently drops the tool 15/15 (a separate probe). Both Gemma 4 free endpoints returned 429 on every day of the run. Ling's free tier was withdrawn on 2026-11-28 ("This model is unavailable for free") after 6 counted sessions.
+- `answer-as-tool` restores end-to-end success almost everywhere: 299/300 sessions across Ernie, LFM, Particle, Flint, Nemotron, the three local models and Haiku (Flint 29/30). `two-phase` works wherever the endpoint supports `response_format` (210/210 across Ernie, LFM, Particle, Nemotron and the local models). It fails on Flint (0/30), where phase 2 gets the same 404. That is why `auto` falls back to `answer-as-tool`.
 
 ## The fix
 
@@ -109,7 +109,20 @@ pnpm demo:summary                                               # writes results
 Default workers are `lfm3:1.7b` and `gemma4:26b-a4b` (`--arms worker-solo:<model>` or `brain-worker:<model>` for others). Output goes to `bench/demo/runs/demo.jsonl` and is resumable per `arm|task|rep`; the run stops when actual Claude spend reaches `--max-usd`. Local servers often default to a small context window; set it large enough for the bulky payloads, or the worker arms will fail on those tasks for reasons unrelated to the model.
 
 <!-- demo:start -->
-_No results yet. Run `pnpm demo` and `pnpm demo:summary`._
+- brain-worker:gemma4:26b-a4b vs sonnet-solo: 24% of the Claude cost at 80% vs 100% accuracy.
+- brain-worker:lfm3:1.7b vs sonnet-solo: 25% of the Claude cost at 60% vs 100% accuracy.
+- haiku-solo alone: $0.0029/task at 100% accuracy, cheaper than every brain-worker arm (Sonnet brain).
+
+| arm | n | accuracy (Wilson 95% CI) | mean field score | Claude $/task | Claude tokens/task | mean latency (s) | worker calls/task |
+|---|---|---|---|---|---|---|---|
+| sonnet-solo | 20 | 100% [84%-100%] (20/20) | 1.00 | $0.0550 | 24,836 | 7.3 | 0.0 |
+| haiku-solo | 20 | 100% [84%-100%] (20/20) | 1.00 | $0.0029 | 25,304 | 7.8 | 0.0 |
+| worker-solo:gemma4:26b-a4b | 20 | 85% [64%-95%] (17/20) | 0.85 | $0.0000 | 0 | 234.5 | 4.2 |
+| worker-solo:lfm3:1.7b | 20 | 60% [39%-78%] (12/20) | 0.70 | $0.0000 | 0 | 306.5 | 3.5 |
+| brain-worker:gemma4:26b-a4b | 20 | 80% [58%-92%] (16/20) | 0.85 | $0.0135 | 3,630 | 485.2 | 7.1 |
+| brain-worker:lfm3:1.7b | 20 | 60% [39%-78%] (12/20) | 0.68 | $0.0137 | 3,664 | 428.2 | 6.0 |
+
+Full tables: [`results/demo.md`](results/demo.md), [`results/demo.csv`](results/demo.csv).
 <!-- demo:end -->
 
 ## Data policy
